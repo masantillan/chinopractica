@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Frases con 的 得 地</title>
+<style>
+:root{--bg:#faf7f2;--card:#fff;--tx:#1f1b16;--mu:#6f665b;--bd:#e5ddd0;--ac:#b3261e;--ac2:#1f6f5c;--btn:#1f1b16;--btnt:#faf7f2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16130f;--card:#211d18;--tx:#f3ede2;--mu:#a69c8d;--bd:#363029;--ac:#ff8a7a;--ac2:#6fd0b4;--btn:#f3ede2;--btnt:#16130f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#16130f;--card:#211d18;--tx:#f3ede2;--mu:#a69c8d;--bd:#363029;--ac:#ff8a7a;--ac2:#6fd0b4;--btn:#f3ede2;--btnt:#16130f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.4}
+main{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:1.25rem;margin:0 0 4px}
+.sub{color:var(--mu);font-size:.85rem;margin:0 0 14px}
+.seg{display:flex;gap:6px;margin-bottom:10px}
+.seg button{flex:1;padding:10px 0;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font-size:1.1rem;font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+.seg button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.opts{display:flex;gap:16px;font-size:.9rem;color:var(--mu);margin:6px 0 12px}
+.opts label{display:flex;align-items:center;gap:6px}
+#go{width:100%;padding:14px;border:0;border-radius:12px;background:var(--btn);color:var(--btnt);font-size:1rem;font-weight:600;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;margin-top:12px}
+.zh{font-size:1.7rem;font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.04em}
+.zh .hl{color:var(--ac);font-weight:700;border-bottom:3px solid var(--ac)}
+.py{color:var(--ac2);margin-top:4px;font-size:.95rem}
+.es{margin-top:4px}
+.tag{margin-top:8px;font-size:.78rem;color:var(--mu)}
+.blank{display:inline-block;min-width:1.4em;text-align:center;border-bottom:3px solid var(--mu);color:var(--mu);margin:0 2px}
+.blank.ok{color:var(--ac);border-color:var(--ac);font-weight:700}
+.ans{display:flex;gap:8px;margin-top:10px}
+.ans button{flex:1;padding:10px 0;font-size:1.3rem;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;cursor:pointer;font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+.ans button.good{background:var(--ac2);color:var(--bg);border-color:var(--ac2)}
+.ans button.bad{border-color:var(--ac);color:var(--ac);opacity:.6}
+.ans.fin button:not(.good){opacity:.35}
+.score{margin-top:10px;font-size:.85rem;color:var(--mu);text-align:center}
+.hide-py .py,.hide-es .es{display:none}
+.ref{margin-top:22px;font-size:.85rem;color:var(--mu);border-top:1px solid var(--bd);padding-top:12px}
+.ref b{color:var(--tx)}
+</style>
+</head>
+<body>
+<main id="app">
+<h1>Frases con 的 · 得 · 地</h1>
+<p class="sub">Completá el espacio con la partícula correcta · HSK 1–2 (estándar 2.0, anterior a 2025)</p>
+<div class="seg" id="seg">
+<button data-p="all" class="on" style="font-size:.9rem">Todas</button>
+<button data-p="的">的</button><button data-p="得">得</button><button data-p="地">地</button>
+</div>
+<div class="opts">
+<label><input type="checkbox" id="cpy" checked> Pinyin</label>
+<label><input type="checkbox" id="ces" checked> Traducción</label>
+</div>
+<button id="go">Generar 5 frases</button>
+<div class="score" id="score"></div>
+<div id="out"></div>
+<div class="ref">
+<p><b>的</b> va entre el complemento y un sustantivo: 我的书.</p>
+<p><b>得</b> va después del verbo y introduce cómo se hace: 说得好.</p>
+<p><b>地</b> va después de un adverbio y antes del verbo: 慢慢地走.</p>
+</div>
+</main>
+<script>
+const R=a=>a[Math.floor(Math.random()*a.length)];
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const T=(h,p,hl)=>({h,p,hl});
+const ADJ={新:["xīn","nuevo","nueva"],好:["hǎo","bueno","buena"],贵:["guì","caro","cara"],便宜:["piányi","barato","barata"],大:["dà","grande","grande"],小:["xiǎo","pequeño","pequeña"],漂亮:["piàoliang","bonito","bonita"]};
+const NOUN=[
+{h:"书",p:"shū",e:"libro",g:0,a:["新","好","贵","便宜"]},
+{h:"衣服",p:"yīfu",e:"ropa",g:1,a:["新","好","贵","漂亮","便宜"]},
+{h:"手机",p:"shǒujī",e:"celular",g:0,a:["新","好","贵","小","便宜"]},
+{h:"杯子",p:"bēizi",e:"vaso",g:0,a:["新","大","小","漂亮","便宜"]},
+{h:"狗",p:"gǒu",e:"perro",g:0,a:["大","小","漂亮","好"]},
+{h:"猫",p:"māo",e:"gato",g:0,a:["大","小","漂亮","好"]},
+{h:"房间",p:"fángjiān",e:"habitación",g:1,a:["新","大","小","漂亮"]},
+{h:"电脑",p:"diànnǎo",e:"computadora",g:1,a:["新","好","贵","小","便宜"]}];
+const POSS=[
+{h:"我",p:"wǒ",pre:()=>"mi"},{h:"你",p:"nǐ",pre:()=>"tu"},
+{h:"我们",p:"wǒmen",pre:g=>g?"nuestra":"nuestro"},
+{h:"他",p:"tā",post:"de él"},{h:"她",p:"tā",post:"de ella"},
+{h:"妈妈",p:"māma",post:"de mamá"},{h:"老师",p:"lǎoshī",post:"del profesor"},
+{h:"朋友",p:"péngyou",post:"del amigo"}];
+const SUBJ=[
+{h:"我",p:"wǒ",i:0,es:""},{h:"你",p:"nǐ",i:1,es:""},{h:"他",p:"tā",i:2,es:"Él"},
+{h:"她",p:"tā",i:2,es:"Ella"},{h:"我们",p:"wǒmen",i:3,es:""},
+{h:"妈妈",p:"māma",i:2,es:"Mamá"},{h:"老师",p:"lǎoshī",i:2,es:"El profesor"}];
+const ADVDE={好:"bien",快:"rápido",慢:"lento",多:"mucho",少:"poco",漂亮:"bonito"};
+const EXTRA={快:["kuài"],慢:["màn"],多:["duō"],少:["shǎo"]};
+const PY={好:"hǎo",快:"kuài",慢:"màn",多:"duō",少:"shǎo",漂亮:"piàoliang"};
+const DEV=[
+{h:"说",p:"shuō",c:["hablo","hablas","habla","hablamos"],a:["好","快","慢"]},
+{h:"跑",p:"pǎo",c:["corro","corres","corre","corremos"],a:["快","慢"]},
+{h:"走",p:"zǒu",c:["camino","caminas","camina","caminamos"],a:["快","慢"]},
+{h:"写",p:"xiě",c:["escribo","escribes","escribe","escribimos"],a:["好","快","慢","漂亮"]},
+{h:"唱",p:"chàng",c:["canto","cantas","canta","cantamos"],a:["好"]},
+{h:"睡",p:"shuì",c:["duermo","duermes","duerme","dormimos"],a:["好","多","少"]},
+{h:"吃",p:"chī",c:["como","comes","come","comemos"],a:["快","慢","多","少"]},
+{h:"学",p:"xué",c:["aprendo","aprendes","aprende","aprendemos"],a:["好","快","慢"]}];
+const DIV={
+笑:{p:"xiào",c:["río","ríes","ríe","reímos"]},
+唱歌:{p:"chànggē",c:["canto","cantas","canta","cantamos"]},
+玩:{p:"wán",c:["juego","juegas","juega","jugamos"]},
+说:{p:"shuō",c:["hablo","hablas","habla","hablamos"]},
+吃饭:{p:"chīfàn",c:["como","comes","come","comemos"]},
+工作:{p:"gōngzuò",c:["trabajo","trabajas","trabaja","trabajamos"]},
+休息:{p:"xiūxi",c:["descanso","descansas","descansa","descansamos"]},
+学习:{p:"xuéxí",c:["estudio","estudias","estudia","estudiamos"]},
+走:{p:"zǒu",c:["camino","caminas","camina","caminamos"]},
+写:{p:"xiě",c:["escribo","escribes","escribe","escribimos"]}};
+const ADVDI=[
+{h:"高兴",p:"gāoxìng",e:"con alegría",v:["笑","唱歌","玩","说","吃饭"]},
+{h:"快乐",p:"kuàilè",e:"felizmente",v:["笑","唱歌","玩","工作"]},
+{h:"慢慢",p:"mànmàn",e:"despacio",v:["走","吃饭","说","学习","写"]},
+{h:"好好",p:"hǎohǎo",e:"bien",v:["休息","学习","吃饭"]}];
+const np=(po,n)=>po.pre?`${po.pre(n.g)} ${n.e}`:`${n.g?"la":"el"} ${n.e} ${po.post}`;
+
+function genDe(){
+ const po=R(POSS),n=R(NOUN),ne=np(po,n);
+ const tag="的 · posesión: dueño + 的 + sustantivo";
+ if(Math.random()<.5){
+  const a=R(n.a),A=ADJ[a];
+  return{tok:[T(po.h,po.p),T("的","de",1),T(n.h,n.p),T("很","hěn"),T(a,A[0]),T("。","")],es:cap(`${ne} es muy ${A[1+n.g]}.`),tag,part:"的"};
+ }
+ return{tok:[T("这是","zhè shì"),T(po.h,po.p),T("的","de",1),T(n.h,n.p),T("。","")],es:cap(`Esto es ${ne}.`),tag,part:"的"};
+}
+function genDe2(){
+ const v=R(DEV),a=R(v.a),S=R(SUBJ),neg=a!=="少"&&Math.random()<.25;
+ const adv=ADVDE[a],verb=v.c[S.i];
+ const core=neg?`no ${verb} ${adv}`:(a==="多"||a==="少"?`${verb} ${adv}`:`${verb} muy ${adv}`);
+ const tok=[T(S.h,S.p),T(v.h,v.p),T("得","de",1)];
+ if(neg)tok.push(T("不","bù"));else tok.push(T("很","hěn"));
+ tok.push(T(a,PY[a]),T("。",""));
+ return{tok,es:cap((S.es?S.es+" ":"")+core)+".",tag:"得 · verbo + 得 + grado (cómo se hace)",part:"得"};
+}
+function genDi(){
+ const A=R(ADVDI),k=R(A.v),V=DIV[k],S=R(SUBJ);
+ return{tok:[T(S.h,S.p),T(A.h,A.p),T("地","de",1),T(k,V.p),T("。","")],
+ es:cap((S.es?S.es+" ":"")+V.c[S.i]+" "+A.e)+".",tag:"地 · adverbio + 地 + verbo",part:"地"};
+}
+let part="all";const stats={ok:0,t:0};
+function upd(){document.getElementById("score").textContent=`Aciertos: ${stats.ok} · Intentos: ${stats.t}`}
+function one(){
+ const p=part==="all"?R(["的","得","地"]):part;
+ return p==="的"?genDe():p==="得"?genDe2():genDi();
+}
+function render(){
+ const out=document.getElementById("out");out.innerHTML="";upd();
+ const seen=new Set();let tries=0;
+ while(seen.size<5&&tries++<60){
+  const s=one(),key=s.tok.map(t=>t.h).join("");
+  if(seen.has(key))continue;seen.add(key);
+  const c=document.createElement("div");c.className="card";
+  const zh=document.createElement("div");zh.className="zh";
+  let bl;
+  s.tok.forEach(t=>{const sp=document.createElement("span");if(t.hl){sp.textContent="＿";sp.className="blank";bl=sp}else sp.textContent=t.h;zh.appendChild(sp)});
+  const py=document.createElement("div");py.className="py";
+  py.textContent=s.tok.filter(t=>t.p).map(t=>t.p).join(" ")+".";
+  const es=document.createElement("div");es.className="es";es.textContent=s.es;
+  const tg=document.createElement("div");tg.className="tag";tg.textContent=s.tag;
+  tg.style.display="none";
+  const row=document.createElement("div");row.className="ans";
+  ["的","得","地"].forEach(x=>{const b=document.createElement("button");b.textContent=x;b.onclick=()=>{
+   if(c.dataset.done)return;
+   stats.t++;
+   if(x===s.part){c.dataset.done=1;stats.ok++;bl.textContent=x;bl.className="blank ok";b.classList.add("good");tg.style.display="";row.classList.add("fin")}
+   else{b.classList.add("bad");b.disabled=true}
+   upd()};row.appendChild(b)});
+  c.append(zh,row,py,es,tg);out.appendChild(c);
+ }
+}
+function vis(){
+ const a=document.getElementById("app");
+ a.classList.toggle("hide-py",!document.getElementById("cpy").checked);
+ a.classList.toggle("hide-es",!document.getElementById("ces").checked);
+}
+document.getElementById("go").onclick=render;
+document.getElementById("cpy").onchange=vis;
+document.getElementById("ces").onchange=vis;
+document.querySelectorAll("#seg button").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("#seg button").forEach(x=>x.classList.remove("on"));
+ b.classList.add("on");part=b.dataset.p;render();
+});
+render();
+</script>
+</body>
+</html>
